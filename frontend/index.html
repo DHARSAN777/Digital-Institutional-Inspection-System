@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Inspection Dashboard</title>
+<style>
+body { font-family: Arial; margin:40px;}
+.card {border:1px solid #ddd;padding:20px;margin:20px 0;}
+</style>
+</head>
+<body>
+
+<h1>AI Institutional Inspection Dashboard</h1>
+
+<div class="card">
+<h2>Facility Inspection</h2>
+<input type="file" id="imageUpload">
+<button onclick="uploadImage()">Inspect</button>
+<pre id="imageResult"></pre>
+</div>
+
+<div class="card">
+<h2>Document Analysis</h2>
+<textarea id="docText" rows="6" cols="60"></textarea><br>
+<button onclick="analyzeDoc()">Analyze</button>
+<pre id="docResult"></pre>
+</div>
+
+<script>
+const API="http://127.0.0.1:8000"
+
+async function uploadImage(){
+const file=document.getElementById("imageUpload").files[0]
+const form=new FormData()
+form.append("file",file)
+
+const res=await fetch(API+"/inspect/image",{method:"POST",body:form})
+const data=await res.json()
+document.getElementById("imageResult").textContent=JSON.stringify(data,null,2)
+}
+
+async function analyzeDoc(){
+const text=document.getElementById("docText").value
+
+const blob=new Blob([text],{type:"text/plain"})
+const form=new FormData()
+form.append("file",blob)
+
+const res=await fetch(API+"/inspect/document",{method:"POST",body:form})
+const data=await res.json()
+
+document.getElementById("docResult").textContent=JSON.stringify(data,null,2)
+}
+</script>
+
+</body>
+</html>
